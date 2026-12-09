@@ -1,281 +1,439 @@
-# Book Management Application
+# 📚 Book Management System
 
-## What This Project Does
+<p align="center">
+  <img src="docs/images/three-tier-architecture.png" alt="Three-tier Book Management application architecture and API debugging tools" width="100%">
+</p>
 
-This project is a full-stack book management application:
+A full-stack book management application built with **React, Python Flask, REST APIs and SQLite**. It supports book CRUD operations with automated backend, API integration and browser end-to-end testing.
 
-- `Server/` contains a Flask REST API for creating, reading, updating, and deleting books.
-- `Server/books.db` is a SQLite database created automatically when the Flask application starts.
-- `Client/` contains the React user interface for viewing and managing books.
-- `Server/tests/` and `Client/tests/` contain API, backend, and browser end-to-end tests.
+## 1. Technology Stack
 
-The backend runs at `http://127.0.0.1:5001` and the React development server runs at `http://localhost:5173`.
+| Layer | Technology |
+|:---|:---|
+| Frontend | React, Vite |
+| Backend | Python, Flask, REST API |
+| Database | SQLite |
+| Testing | Pytest, Postman/Newman, Playwright |
+| Debugging | Browser DevTools, tcpdump, Thunder Client, Wireshark, DBeaver |
 
-## Prerequisites
+## 2. Prerequisites
 
-Install the following before starting:
+| Software | Requirement |
+|:---|:---|
+| Python | 3.8+ |
+| Node.js | 16+ and npm |
+| Git | For cloning the repository |
+| Chromium | Installed through Playwright |
 
-- Python 3.8 or newer
-- Node.js 16 or newer and npm
-- Git, if cloning the repository
+**Database:** SQLite is used through Python's built-in `sqlite3` module. No separate database server is required.
 
-No PostgreSQL installation is required for the current Flask application. The application uses SQLite through Python's built-in `sqlite3` module.
+## 3. Initial Setup
 
-## Initial Setup
+Run commands from the repository root unless stated otherwise.
 
-### 1. Create a Python virtual environment
-
-From the repository root:
+### Step 1 – Clone the repository
 
 ```bash
-cd Server
-python3 -m venv .venv
-source .venv/bin/activate
+git clone https://github.com/neetigupta201-dev/book-management-system.git
 ```
 
-The `.venv` keeps project packages separate from the operating system Python. This prevents the `externally-managed-environment` error that can occur when installing packages into a system-managed Python installation.
-
-On Windows PowerShell, activate it with:
-
-```powershell
-.venv\Scripts\Activate.ps1
+```bash
+cd book-management-system
 ```
 
-### 2. Install Python dependencies
+### Step 2 – Create and activate the Python virtual environment
 
-Run this from `Server/` while `.venv` is active:
+```bash
+python3 -m venv Server/.venv
+```
+
+```bash
+source Server/.venv/bin/activate
+```
+
+### Step 3 – Install Python dependencies
+
+Do not install with the system `pip`. Create and activate `Server/.venv`, then use:
 
 ```bash
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
 ```
-
-The requirements include Flask, CORS support, API documentation support, the pytest test runner, JSON test reporting, and the pandas/Jinja2 packages used to build the unified report.
-
-### 3. Install frontend and Newman dependencies
-
-Install the React and Playwright packages:
-
-```bash
-cd ../Client
-npm ci
-npx playwright install chromium
-```
-
-Install the Newman API testing packages:
-
-```bash
-cd ../Server/tests/postman_newman
-npm ci
-```
-
-Use `npm install` instead of `npm ci` if the corresponding lock file is not present.
-
-## Run the Application
-
-### Start the Flask API
-
-From `Server/`, with `.venv` active:
-
-```bash
-python app.py
-```
-
-The API starts on `http://127.0.0.1:5001`. The database file `Server/books.db` and its `book` table are initialized automatically.
-
-Useful endpoints:
-
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| `GET` | `/` | Return all books |
-| `POST` | `/create` | Create a book |
-| `PUT` | `/update/<id>` | Update a book |
-| `DELETE` | `/delete/<id>` | Delete a book |
-| `GET` | `/health` | Check API and database health |
-
-### Start the React client
-
-In a second terminal:
-
-```bash
-cd Client
-npm run dev
-```
-
-Open `http://localhost:5173` in a browser. The client uses the Flask API at port `5001`.
-
-## Test Suites
-
-The repository has three complementary test layers. They intentionally test different boundaries of the application.
-
-### 1. Pytest: backend and API behavior
-
-Pytest runs the Flask application through its test client, without requiring the Flask HTTP server to be running. The tests cover:
-
-- Health and list-book behavior
-- Valid and invalid book creation
-- Missing fields, invalid costs, invalid dates, and non-JSON requests
-- Book updates and missing-book responses
-- Book deletion and missing-book responses
-- Simulated database failures
-- Global `404` and `405` error handling
-
-Run from the repository root:
-
-```bash
-cd Server
-source .venv/bin/activate
-bash run-pytest.sh
-```
-
-Or run pytest directly:
-
-```bash
-python -m pytest tests/pytest/ -v \
-  --json-report \
-  --json-report-file=tests/pytest/pytest-report.json \
-  --tb=short
-```
-
-The JSON result is written to `Server/tests/pytest/pytest-report.json`. Test markers are defined in `Server/pytest.ini`, including `create_api`, `update_api`, `delete_api`, `db_failure`, and `global_error`.
-
-### 2. Postman-Newman: live REST API contract testing
-
-Newman runs the exported Postman collection against the running Flask server. It validates the API over real HTTP, including request payloads, response status codes, response data, CRUD flows, and negative cases. The collection uses the environment value `base_url=http://127.0.0.1:5001`.
-
-Start the Flask API first, then run these commands in another terminal:
-
-```bash
-cd Server/tests/postman_newman
-npm test
-```
-
-For the enhanced dashboard:
-
-```bash
-npm run test:enhanced
-```
-
-Newman produces:
-
-- `newman-result.json` for automated report processing
-- `newman-standard-report.html` for the standard run
-- `newman-enhanced-report.html` for the enhanced run with charts and analytics
-
-The collection and environment are stored in `Server/tests/postman_newman/`.
-
-### 3. Playwright: browser end-to-end testing
-
-Playwright tests the application as a user would use it in Chromium. It verifies page navigation, book-list rendering, create-book forms, update flows, and complete UI CRUD journeys. The Playwright configuration starts the Vite development server automatically when one is not already running.
-
-From `Client/`:
-
-```bash
-npm test
-```
-
-Useful variants:
-
-```bash
-npm run test:headed
-npm run test:debug
-npm run test:ui
-npm run test:report
-```
-
-Playwright tests require the Flask API to be running because the browser makes real requests to the backend. The HTML report is written to `Client/playwright-report/`.
-
-## Generate the Unified Report
-
-Run the backend and Newman tests first so their result files exist. Then, from `Server/` with `.venv` active:
-
-```bash
-python tests/unified_report/test-report-generator.py
-```
-
-Or use the helper script:
-
-```bash
-bash generate-unified-report.sh
-```
-
-The generator combines the pytest JSON output, Newman JSON output, and the formal test plan in `Server/tests/Flask_CRUD_TestPlan_44TCs.csv`. It reports pass/fail results, failed test details, Newman-to-test-case mapping, and automation coverage.
-
-The generated report is saved to `Server/tests/unified_report/comprehensive-test-report.html`.
-
-## Recommended Complete Workflow
-
-Use three terminals after the initial setup:
-
-```bash
-# Terminal 1: Flask API
-cd Server
-source .venv/bin/activate
-python app.py
-```
-
-```bash
-# Terminal 2: React client
-cd Client
-npm run dev
-```
-
-```bash
-# Terminal 3: backend and API tests
-cd Server
-source .venv/bin/activate
-bash run-pytest.sh
-cd tests/postman_newman
-npm test
-```
-
-Run the browser tests from a fourth terminal, or after the API tests finish:
-
-```bash
-cd Client
-npm test
-```
-
-After the backend and Newman runs:
-
-```bash
-cd Server
-source .venv/bin/activate
-bash generate-unified-report.sh
-```
-
-## Troubleshooting
-
-### `externally-managed-environment`
-
-Do not install with the system `pip`. Create and activate `Server/.venv`, then use:
 
 ```bash
 python -m pip install -r Server/requirements.txt
 ```
 
-### API connection failures
-
-Confirm the Flask process is running and check:
+### Step 4 – Install frontend dependencies
 
 ```bash
-curl http://127.0.0.1:5001/health
+cd Client
 ```
 
-### Playwright browser is missing
-
-From `Client/`, install the Chromium browser:
+```bash
+npm ci
+```
 
 ```bash
 npx playwright install chromium
 ```
 
-### Stale local data
+```bash
+cd ..
+```
 
-The SQLite database is `Server/books.db`. Stop the application before removing it if a clean local database is required:
+### Step 5 – Install Newman dependencies
+
+```bash
+cd Server/tests/postman_newman
+```
+
+```bash
+npm ci
+```
+
+```bash
+cd ../../..
+```
+
+## 4. How to Run the Application
+
+Start the backend and frontend in separate terminals.
+
+### Terminal 1 – Flask backend
+
+```bash
+source Server/.venv/bin/activate
+```
+
+```bash
+cd Server
+```
+
+```bash
+python app.py
+```
+
+**Backend:** `http://127.0.0.1:5001`
+
+The application initializes `Server/books.db` and its `book` table automatically.
+
+### Terminal 2 – React frontend
+
+```bash
+cd Client
+```
+
+```bash
+npm run dev
+```
+
+**Frontend:** `http://localhost:5173`
+
+### REST API endpoints
+
+| Method | Endpoint | Purpose |
+|:---:|:---|:---|
+| GET | `/` | List books |
+| POST | `/create` | Create a book |
+| PUT | `/update/<id>` | Update a book |
+| DELETE | `/delete/<id>` | Delete a book |
+| GET | `/health` | API/database health |
+
+Verify the API:
+
+```bash
+curl http://127.0.0.1:5001/health
+```
+
+## 5. How to Execute Test Suites
+
+The repository has three complementary test layers:
+
+```text
+┌─────────────────────────────────────────────┐
+│             BOOK MANAGEMENT APP             │
+└──────────────────────┬──────────────────────┘
+                       │
+          ┌────────────┼────────────┐
+          ▼            ▼            ▼
+      ┌────────┐  ┌────────┐  ┌────────────┐
+      │ Pytest │  │ Newman │  │ Playwright │
+      └───┬────┘  └───┬────┘  └─────┬──────┘
+          │           │             │
+          ▼           ▼             ▼
+       Backend     REST API      Browser UI
+       testing     testing       E2E testing
+          └───────────┼─────────────┘
+                      ▼
+              ┌───────────────┐
+              │ Unified Report│
+              └───────────────┘
+```
+
+### 5.1 Pytest – backend testing
+
+The Flask test client runs these tests without starting the Flask HTTP server. Coverage includes CRUD operations, input validation, negative cases, simulated database failures and HTTP `404`/`405` handling.
+
+Activate the environment:
+
+```bash
+source Server/.venv/bin/activate
+```
+
+Run from the repository root:
+
+```bash
+python -m pytest Server/tests/pytest/ -v --json-report --json-report-file=Server/tests/pytest/pytest-report.json --tb=short
+```
+
+**JSON output:** `Server/tests/pytest/pytest-report.json`
+
+### 5.2 Postman-Newman – live REST API testing
+
+**Prerequisite:** Flask backend must be running. The collection targets `http://127.0.0.1:5001`.
+
+```bash
+cd Server/tests/postman_newman
+```
+
+Standard run:
+
+```bash
+npm test
+```
+
+Enhanced report:
+
+```bash
+npm run test:enhanced
+```
+
+| Output | Description |
+|:---|:---|
+| `newman-result.json` | Test results for report generation |
+| `newman-standard-report.html` | Standard HTML report |
+| `newman-enhanced-report.html` | HTML report with charts/analytics |
+
+### 5.3 Playwright – browser end-to-end testing
+
+**Prerequisite:** Flask backend must be running. Playwright verifies navigation, book listing, create/update flows and UI CRUD journeys.
+
+```bash
+cd Client
+```
+
+Run tests:
+
+```bash
+npm test
+```
+
+Additional commands:
+
+```bash
+npm run test:headed
+```
+
+```bash
+npm run test:debug
+```
+
+```bash
+npm run test:ui
+```
+
+```bash
+npm run test:report
+```
+
+**HTML report:** `Client/playwright-report/`
+
+## 6. Generate the Unified Test Report
+
+The report combines Pytest JSON results, Newman JSON results and the formal test plan `Server/tests/Flask_CRUD_TestPlan_44TCs.csv`. It summarizes pass/fail results, failure details, Newman-to-test-case mapping and automation coverage.
+
+Run Pytest and Newman first. Then activate the environment:
+
+```bash
+source Server/.venv/bin/activate
+```
+
+```bash
+cd Server
+```
+
+Generate the report:
+
+```bash
+python tests/unified_report/test-report-generator.py
+```
+
+**Generated report:** `Server/tests/unified_report/comprehensive-test-report.html`
+
+## 7. Recommended Complete Workflow
+
+Use separate terminals for the application and test suites.
+
+```text
+┌─────────────────────────────┐
+│ Terminal 1 – Flask backend  │
+└──────────────┬──────────────┘
+               ▼
+┌─────────────────────────────┐
+│ Terminal 2 – React frontend │
+└──────────────┬──────────────┘
+               ▼
+┌─────────────────────────────┐
+│ Terminal 3 – Pytest/Newman  │
+└──────────────┬──────────────┘
+               ▼
+┌─────────────────────────────┐
+│ Terminal 4 – Playwright     │
+└──────────────┬──────────────┘
+               ▼
+┌─────────────────────────────┐
+│       Unified report        │
+└─────────────────────────────┘
+```
+
+**Terminal 1 – Flask backend**
+
+```bash
+source Server/.venv/bin/activate
+```
+
+```bash
+cd Server
+```
+
+```bash
+python app.py
+```
+
+**Terminal 2 – React frontend**
+
+```bash
+cd Client
+```
+
+```bash
+npm run dev
+```
+
+**Terminal 3 – Pytest**
+
+```bash
+python -m pytest Server/tests/pytest/ -v --json-report --json-report-file=Server/tests/pytest/pytest-report.json --tb=short
+```
+
+**Terminal 3 – Newman**
+
+```bash
+cd Server/tests/postman_newman
+```
+
+```bash
+npm test
+```
+
+**Terminal 4 – Playwright**
+
+```bash
+cd Client
+```
+
+```bash
+npm test
+```
+
+After Pytest and Newman complete, generate the unified report using [Section 6](#6-generate-the-unified-test-report).
+
+## 8. Development and Debugging Tools
+
+### tcpdump – Linux network capture
+
+Capture local Flask API traffic on the loopback interface:
+
+```bash
+sudo tcpdump -i lo -nn -s0 -A 'tcp port 5001'
+```
+
+### Wireshark – packet inspection
+
+1. Select the loopback interface (`lo`).
+2. Start capture and exercise the API through the browser or Postman.
+3. Filter traffic for the Flask API:
+
+```text
+tcp.port == 5001
+```
+
+Useful for inspecting HTTP methods, headers, requests/responses and TCP connection issues. HTTPS payloads remain encrypted unless decryption is configured.
+
+### Browser DevTools – frontend/API inspection
+
+Use the browser **Network** tab to inspect API requests, response status, headers, payloads and timing.
+
+### Thunder Client – REST API testing
+
+Use the VS Code extension to send `GET`, `POST`, `PUT` and `DELETE` requests to the Flask API and inspect responses.
+
+### DBeaver and DBMS tools – database inspection
+
+| Tool | Use |
+|:---|:---|
+| DBeaver | Inspect SQLite database and run SQL |
+| `mysql-cli` | MySQL command-line client |
+| `psql` | PostgreSQL command-line client |
+| pgAdmin | PostgreSQL administration |
+
+SQLite database file:
+
+```text
+Server/books.db
+```
+
+Example SQL queries:
+
+```sql
+SELECT * FROM book;
+```
+
+```sql
+SELECT * FROM book WHERE id = 1;
+```
+
+```sql
+SELECT COUNT(*) FROM book;
+```
+
+Use DBeaver to verify database changes after performing CRUD operations. The MySQL and PostgreSQL tools are for projects using those DBMSs; this application currently uses SQLite.
+
+## 9. Troubleshooting
+
+| Issue | Action |
+|:---|:---|
+| `externally-managed-environment` | Activate `Server/.venv`; do not use system `pip` |
+| API connection failure | Check Flask is running on port `5001` |
+| Missing npm packages | Run `npm ci` in the relevant project directory |
+| Chromium missing | Run `npx playwright install chromium` from `Client/` |
+| Newman failure | Check dependencies and ensure Flask is running |
+| Stale SQLite data | Back up and recreate `Server/books.db` |
+
+### Reset the SQLite database
+
+Stop Flask before deleting the database:
 
 ```bash
 rm Server/books.db
 ```
 
-The next application start recreates the database and table.
+The next application start recreates the database and table. **This permanently deletes locally stored book records.**
+
+## 10. Repository Maintenance
+
+- Do not commit `.venv/` or `node_modules/`.
+- Keep `package-lock.json` files committed.
+- Do not commit credentials or sensitive configuration.
+- Back up SQLite data before resetting it.
+- Run automated tests before merging changes.
