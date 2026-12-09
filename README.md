@@ -1,7 +1,6 @@
 # 📚 Book Management System
-
 <p align="center">
-  <img src="docs/images/three-tier-architecture.png" alt="Three-tier Book Management application architecture and API debugging tools" width="100%">
+  <img src="three-tier-architecture.png" alt="Three-tier Book Management application architecture and API debugging tools" width="100%">
 </p>
 
 A full-stack book management application built with **React, Python Flask, REST APIs and SQLite**. It supports book CRUD operations with automated backend, API integration and browser end-to-end testing.
